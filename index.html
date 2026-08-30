@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>86 — Sauces, Your Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================================
+     EDIT ME: brand name, tagline, colors
+     ============================================================ */
+  :root{
+    --cream: #FFF7EE;
+    --cream-deep: #FCEFDD;
+    --ink: #2B1B2D;
+    --ink-soft: #5B4A5D;
+    --line: rgba(43,27,45,0.12);
+
+    /* flavor colors — used by JS below for cards, dots, accents */
+    --strawberry: #E4364C;
+    --berry: #5B3379;
+    --apple: #7CB342;
+    --passion: #F2A93B;
+    --chocolate: #6B4226;
+    --caramel: #C17817;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Sora', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono', monospace; letter-spacing:0.02em;}
+
+  a{color:inherit;}
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,247,238,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.5rem;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:38px;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--strawberry), var(--passion) 50%, var(--caramel));
+    color:#fff; font-weight:700; font-size:1.05rem;
+    font-family:'Fraunces', serif;
+    box-shadow:0 6px 14px rgba(228,54,76,0.3);
+  }
+  nav ul{list-style:none; display:flex; gap:32px;}
+  nav a{text-decoration:none; font-size:0.95rem; font-weight:500; color:var(--ink-soft); transition:color .2s;}
+  nav a:hover{color:var(--ink);}
+
+  /* ---------- SUGAR / STEVIA TOGGLE (signature interactive element) ---------- */
+  .mode-toggle{
+    display:flex; align-items:center; gap:10px;
+    background:var(--cream-deep);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px;
+    font-size:0.82rem;
+    font-weight:600;
+  }
+  .mode-toggle button{
+    border:none; background:transparent; cursor:pointer;
+    padding:8px 16px; border-radius:999px;
+    color:var(--ink-soft);
+    font-family:'Sora', sans-serif; font-weight:600; font-size:0.82rem;
+    transition:all .25s ease;
+  }
+  .mode-toggle button.active{
+    background:var(--ink); color:var(--cream);
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative;
+    padding:100px 0 60px;
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:'';
+    position:absolute; inset:-20% -10%;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 12% 20%, rgba(228,54,76,0.16), transparent 38%),
+      radial-gradient(circle at 85% 12%, rgba(242,169,59,0.18), transparent 40%),
+      radial-gradient(circle at 75% 75%, rgba(91,51,121,0.14), transparent 42%),
+      radial-gradient(circle at 15% 80%, rgba(124,179,66,0.16), transparent 38%);
+    filter:blur(20px);
+  }
+  .hero .wrap{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:center;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    text-transform:uppercase; font-size:0.75rem; letter-spacing:0.12em;
+    color:var(--ink-soft);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--ink-soft);
+  }
+  h1.headline{
+    font-size:clamp(2.6rem, 5.2vw, 4.3rem);
+    line-height:1.02;
+    font-weight:600;
+    margin-bottom:24px;
+  }
+  h1.headline em{
+    font-style:italic; font-weight:300;
+    background:linear-gradient(90deg, var(--strawberry), var(--passion));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.sub{
+    font-size:1.15rem; color:var(--ink-soft); max-width:480px; margin-bottom:34px; line-height:1.55;
+  }
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+  .btn{
+    display:inline-block; padding:15px 30px; border-radius:999px;
+    font-weight:600; font-size:0.95rem; text-decoration:none;
+    transition:transform .2s ease, box-shadow .2s ease;
+    border:none; cursor:pointer;
+  }
+  .btn-primary{background:var(--ink); color:var(--cream);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(43,27,45,0.25);}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+
+  /* Hero drip stack — the signature visual: 6 drips forming a cluster */
+  .drip-stage{position:relative; height:420px;}
+  .drip{
+    position:absolute;
+    border-radius:50% 50% 48% 48% / 60% 60% 40% 40%;
+    filter: drop-shadow(0 18px 20px rgba(43,27,45,0.18));
+  }
+  .drip::after{
+    content:''; position:absolute; top:-22%; left:50%; transform:translateX(-50%);
+    width:34%; height:40%;
+    background:inherit; border-radius:50%;
+  }
+
+  /* ---------- FLAVOR TICKER ---------- */
+  .ticker{
+    background:var(--ink);
+    overflow:hidden;
+    padding:16px 0;
+  }
+  .ticker-track{
+    display:flex; width:max-content;
+    animation:scroll 26s linear infinite;
+  }
+  .ticker-track span{
+    display:flex; align-items:center; gap:10px;
+    color:var(--cream);
+    font-family:'Fraunces', serif; font-size:1.3rem; font-weight:600;
+    padding:0 28px;
+    white-space:nowrap;
+  }
+  .ticker-track span i{
+    width:8px; height:8px; border-radius:50%;
+    display:inline-block;
+  }
+  @keyframes scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{padding:90px 0;}
+  .section-head{max-width:600px; margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:14px;}
+  .section-head h2{font-size:clamp(2rem, 3.4vw, 2.7rem); font-weight:600; line-height:1.1;}
+  .section-head p{color:var(--ink-soft); margin-top:16px; font-size:1.05rem; line-height:1.5;}
+
+  /* ---------- FLAVOR GRID ---------- */
+  .flavor-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:26px;
+  }
+  .flavor-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:0 0 26px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .flavor-card:hover{transform:translateY(-6px); box-shadow:0 20px 40px rgba(43,27,45,0.14);}
+  .flavor-top{
+    height:130px; position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .flavor-top svg{
+    width:86px; height:86px;
+    filter: drop-shadow(0 6px 10px rgba(43,27,45,0.15));
+  }
+  .flavor-body{padding:22px 24px 0;}
+  .flavor-name{font-family:'Fraunces', serif; font-size:1.35rem; font-weight:600; margin-bottom:6px;}
+  .flavor-desc{color:var(--ink-soft); font-size:0.93rem; line-height:1.5; margin-bottom:18px;}
+  .flavor-meta{
+    display:flex; align-items:center; justify-content:space-between;
+    border-top:1px dashed var(--line); padding-top:16px;
+  }
+  .flavor-price{font-family:'Fraunces', serif; font-weight:600; font-size:1.3rem;}
+  .flavor-tag{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem;
+    padding:5px 10px; border-radius:6px;
+    background:var(--cream-deep); color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:0.04em;
+  }
+
+  /* ---------- ABOUT STRIP ---------- */
+  .about{
+    background:var(--ink); color:var(--cream);
+    border-radius:32px;
+  }
+  .about .wrap{
+    padding:70px 40px;
+    display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center;
+  }
+  .about h2{font-size:clamp(1.8rem,3vw,2.4rem); font-weight:600; margin-bottom:20px;}
+  .about p{color:rgba(255,247,238,0.75); line-height:1.6; font-size:1.02rem;}
+  .stat-row{display:flex; gap:36px; margin-top:30px;}
+  .stat b{font-family:'Fraunces', serif; font-size:2rem; display:block;}
+  .stat span{font-size:0.82rem; color:rgba(255,247,238,0.6);}
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{padding:80px 0 40px;}
+  .contact-box{
+    background:var(--cream-deep);
+    border-radius:28px;
+    padding:60px 50px;
+    text-align:center;
+    border:1px solid var(--line);
+  }
+  .contact-box h2{font-size:clamp(1.8rem,3vw,2.4rem); margin-bottom:16px;}
+  .contact-box p{color:var(--ink-soft); margin-bottom:30px;}
+  .foot-links{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:50px; padding-top:30px; border-top:1px solid var(--line);
+    font-size:0.85rem; color:var(--ink-soft);
+  }
+  .foot-links ul{list-style:none; display:flex; gap:24px;}
+  .foot-links a{text-decoration:none;}
+
+  @media (max-width: 860px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .drip-stage{height:260px; order:-1;}
+    .flavor-grid{grid-template-columns:repeat(2,1fr);}
+    .about .wrap{grid-template-columns:1fr; padding:50px 26px;}
+    nav ul{display:none;}
+  }
+  @media (max-width: 560px){
+    .flavor-grid{grid-template-columns:1fr;}
+    .contact-box{padding:40px 24px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="logo-badge">86</span>Sauces</div>
+    <ul>
+      <li><a href="#flavors">Flavors</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Order</a></li>
+    </ul>
+    <div class="mode-toggle" role="group" aria-label="Sweetener choice">
+      <button id="btn-sugar" class="active" onclick="setMode('sugar')">Classic Sugar</button>
+      <button id="btn-stevia" onclick="setMode('stevia')">Stevia</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Small-batch fruit &amp; dessert sauces</div>
+      <h1 class="headline">Every jar,<br><em>however you</em> take it.</h1>
+      <p class="sub">Six sauces, made two ways — classic with real sugar, or stevia with zero. Same fruit, same recipe, your call. Currently viewing: <b id="mode-label" class="mono">classic sugar</b>.</p>
+      <div class="cta-row">
+        <a href="#flavors" class="btn btn-primary">See all flavors</a>
+        <a href="#contact" class="btn btn-ghost">Order a case</a>
+      </div>
+    </div>
+    <div class="drip-stage" id="drip-stage"></div>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track"></div>
+</div>
+
+<section class="section" id="flavors">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The lineup</div>
+      <h2>Six flavors. Two ways to sweeten.</h2>
+      <p>Toggle above to compare pricing and nutrition between our classic sugar and no-sugar stevia batches.</p>
+    </div>
+    <div class="flavor-grid" id="flavor-grid"></div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="about">
+      <div class="wrap" style="padding:0;">
+        <h2>Made in small batches,<br>never watered down.</h2>
+        <p>Every 86 sauce starts with real fruit or cacao, reduced slow and jarred by hand. The stevia batches use the exact same base — we just swap the sweetener, never the flavor.</p>
+        <div class="stat-row">
+          <div class="stat"><b>6</b><span>flavors</span></div>
+          <div class="stat"><b>2</b><span>sweetener options</span></div>
+          <div class="stat"><b>0</b><span>artificial flavoring</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-box">
+      <h2>Want a case for your kitchen?</h2>
+      <p>Reach out and we'll get sauces on their way to you.</p>
+      <a href="mailto:hello@86sauces.com" class="btn btn-primary">hello@86sauces.com</a>
+    </div>
+    <div class="foot-links">
+      <span>&copy; 2026 86</span>
+      <ul>
+        <li><a href="#flavors">Flavors</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   EDIT ME: this is the ONLY place you need to touch to update
+   flavors, descriptions, or prices. Just edit the values below —
+   the page rebuilds itself automatically.
+
+   - color: any hex code, used for that flavor's drip + accent
+   - desc: short description shown on the card
+   - sugar / stevia: each has a price and a short nutrition tag
+   ============================================================ */
+/* Simple inline SVG icons per flavor — swap any `icon` string for your
+   own artwork or an <img> tag later if you get real product photos. */
+const icons = {
+  strawberry: `<svg viewBox="0 0 100 100"><path d="M50 30c16 0 28 14 28 32 0 20-15 33-28 33S22 82 22 62c0-18 12-32 28-32z" fill="#E4364C"/><circle cx="38" cy="55" r="2.4" fill="#FCEFDD"/><circle cx="50" cy="70" r="2.4" fill="#FCEFDD"/><circle cx="62" cy="55" r="2.4" fill="#FCEFDD"/><circle cx="44" cy="82" r="2.4" fill="#FCEFDD"/><circle cx="58" cy="82" r="2.4" fill="#FCEFDD"/><circle cx="50" cy="45" r="2.4" fill="#FCEFDD"/><path d="M50 30l-10-12 10 5 10-5z" fill="#7CB342"/><path d="M50 30l-16-6 8 10z" fill="#8FCB4E"/><path d="M50 30l16-6-8 10z" fill="#8FCB4E"/></svg>`,
+  berry: `<svg viewBox="0 0 100 100"><circle cx="38" cy="45" r="17" fill="#5B3379"/><circle cx="62" cy="45" r="17" fill="#7A4A9E"/><circle cx="50" cy="66" r="18" fill="#4A2A63"/><circle cx="33" cy="40" r="2.2" fill="#C8AEDC"/><circle cx="57" cy="40" r="2.2" fill="#C8AEDC"/><circle cx="45" cy="62" r="2.2" fill="#C8AEDC"/><path d="M50 27l-6-9 6 3 6-3z" fill="#7CB342"/></svg>`,
+  apple: `<svg viewBox="0 0 100 100"><path d="M50 38c8-9 22-8 26 3 5 13-3 38-18 42-4 1-6-1-8-1s-4 2-8 1c-15-4-23-29-18-42 4-11 18-12 26-3z" fill="#E4364C"/><path d="M50 38c-4-4-4-10 0-15" stroke="#8B5A2B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 25c6-4 12-2 13 3-5 3-10 1-13-3z" fill="#7CB342"/></svg>`,
+  passion: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="32" fill="#F2A93B"/><circle cx="50" cy="55" r="24" fill="#FFD27A"/><circle cx="42" cy="48" r="2" fill="#6B4226"/><circle cx="58" cy="48" r="2" fill="#6B4226"/><circle cx="50" cy="55" r="2" fill="#6B4226"/><circle cx="40" cy="62" r="2" fill="#6B4226"/><circle cx="60" cy="62" r="2" fill="#6B4226"/><circle cx="50" cy="68" r="2" fill="#6B4226"/><circle cx="34" cy="55" r="2" fill="#6B4226"/><circle cx="66" cy="55" r="2" fill="#6B4226"/></svg>`,
+  chocolate: `<svg viewBox="0 0 100 100"><rect x="26" y="30" width="48" height="40" rx="8" fill="#6B4226"/><path d="M30 68c4 10 10 18 20 18s16-8 20-18z" fill="#6B4226"/><rect x="34" y="38" width="12" height="12" rx="2" fill="#8A5A34"/><rect x="54" y="38" width="12" height="12" rx="2" fill="#8A5A34"/><ellipse cx="40" cy="34" rx="10" ry="4" fill="#ffffff" opacity="0.25"/></svg>`,
+  caramel: `<svg viewBox="0 0 100 100"><path d="M50 20c-16 4-8 16-20 20s-4 20 8 22-4 18 12 20 20-10 14-22 10-8 4-20-2-16-18-20z" fill="#C17817"/><ellipse cx="40" cy="34" rx="8" ry="3" fill="#ffffff" opacity="0.3"/></svg>`
+};
+
+const flavors = [
+  {
+    name: "Strawberry",
+    color: "var(--strawberry)",
+    icon: icons.strawberry,
+    desc: "Ripe strawberries, slow-reduced for a bright, jammy pour.",
+    sugar:  { price: "50 EGP", tag: "9g sugar / tbsp" },
+    stevia: { price: "70 EGP", tag: "0g sugar / tbsp" }
+  },
+  {
+    name: "Wild Berry",
+    color: "var(--berry)",
+    icon: icons.berry,
+    desc: "Blackberry, blueberry, and raspberry blended into one deep pour.",
+    sugar:  { price: "110 EGP", tag: "8g sugar / tbsp" },
+    stevia: { price: "130 EGP", tag: "0g sugar / tbsp" }
+  },
+  {
+    name: "Apple",
+    color: "var(--apple)",
+    icon: icons.apple,
+    desc: "Cinnamon-kissed apple, cooked down to a smooth, warm drizzle.",
+    sugar:  { price: "55 EGP", tag: "7g sugar / tbsp" },
+    stevia: { price: "75 EGP", tag: "0g sugar / tbsp" }
+  },
+  {
+    name: "Passion Fruit",
+    color: "var(--passion)",
+    icon: icons.passion,
+    desc: "Tart and tropical, balanced for a sharp finish.",
+    sugar:  { price: "130 EGP", tag: "9g sugar / tbsp" },
+    stevia: { price: "150 EGP", tag: "0g sugar / tbsp" }
+  },
+  {
+    name: "Chocolate",
+    color: "var(--chocolate)",
+    icon: icons.chocolate,
+    desc: "Dark cacao, melted low and slow into a glossy pour.",
+    sugar:  { price: "150 EGP", tag: "10g sugar / tbsp" },
+    stevia: { price: "170 EGP", tag: "1g sugar / tbsp" }
+  },
+  {
+    name: "Caramel",
+    color: "var(--caramel)",
+    icon: icons.caramel,
+    desc: "Buttery, deep-amber caramel with a slow burn finish.",
+    sugar:  { price: "140 EGP", tag: "11g sugar / tbsp" },
+    stevia: { price: "160 EGP", tag: "0g sugar / tbsp" }
+  }
+];
+
+let mode = "sugar";
+
+function renderDripStage(){
+  const stage = document.getElementById('drip-stage');
+  stage.innerHTML = '';
+  const positions = [
+    {top:'2%', left:'30%', size:110},
+    {top:'0%', left:'58%', size:80},
+    {top:'32%', left:'8%', size:90},
+    {top:'30%', left:'50%', size:130},
+    {top:'55%', left:'22%', size:70},
+    {top:'58%', left:'62%', size:100},
+  ];
+  flavors.forEach((f, i) => {
+    const p = positions[i % positions.length];
+    const d = document.createElement('div');
+    d.className = 'drip';
+    d.style.top = p.top;
+    d.style.left = p.left;
+    d.style.width = p.size + 'px';
+    d.style.height = (p.size * 1.15) + 'px';
+    d.style.background = f.color;
+    d.style.display = 'flex';
+    d.style.alignItems = 'center';
+    d.style.justifyContent = 'center';
+    d.innerHTML = `<div style="width:60%; height:60%;">${f.icon}</div>`;
+    stage.appendChild(d);
+  });
+}
+
+function renderTicker(){
+  const track = document.getElementById('ticker-track');
+  const items = flavors.map(f => `<span><i style="background:${f.color};"></i>${f.name}</span>`).join('');
+  // duplicated for a seamless infinite scroll
+  track.innerHTML = items + items;
+}
+
+function renderFlavors(){
+  const grid = document.getElementById('flavor-grid');
+  grid.innerHTML = '';
+  flavors.forEach(f => {
+    const data = f[mode];
+    const card = document.createElement('div');
+    card.className = 'flavor-card';
+    card.innerHTML = `
+      <div class="flavor-top" style="background:${f.color}18;">
+        ${f.icon}
+      </div>
+      <div class="flavor-body">
+        <div class="flavor-name">${f.name}</div>
+        <div class="flavor-desc">${f.desc}</div>
+        <div class="flavor-meta">
+          <span class="flavor-price">${data.price}</span>
+          <span class="flavor-tag">${data.tag}</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function setMode(newMode){
+  mode = newMode;
+  document.getElementById('btn-sugar').classList.toggle('active', mode === 'sugar');
+  document.getElementById('btn-stevia').classList.toggle('active', mode === 'stevia');
+  document.getElementById('mode-label').textContent = mode === 'sugar' ? 'classic sugar' : 'stevia, no sugar';
+  renderFlavors();
+}
+
+renderDripStage();
+renderFlavors();
+renderTicker();
+</script>
+
+</body>
+</html>
